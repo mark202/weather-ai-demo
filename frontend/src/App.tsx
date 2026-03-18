@@ -6,6 +6,7 @@ import { MapCard } from './components/MapCard';
 import { HelpModal } from './components/HelpModal';
 import { AuthModal } from './components/AuthModal';
 import { FavouritesBar } from './components/FavouritesBar';
+import { GlobalMap } from './components/GlobalMap';
 import { fetchWeatherByLocation, fetchWeatherByCoords, WeatherNotFoundError } from './services/weatherService';
 import { WeatherData, WeatherCondition, getWeatherCondition } from './types/weather';
 import { useAuth } from './hooks/useAuth';
@@ -196,10 +197,12 @@ export function App() {
         )}
 
         {!isLoading && !error && !notFound && !weatherData && (
-          <div className="empty-state" data-testid="empty-state">
-            <p className="empty-icon">&#127748;</p>
-            <p>Search for a city or use your current location.</p>
-          </div>
+          <GlobalMap
+            onLocationClick={(lat, lon) =>
+              loadWeather(() => fetchWeatherByCoords(lat, lon), 'selected location')
+            }
+            isLoading={isLoading}
+          />
         )}
       </main>
     </WeatherBackground>
