@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 
 // Fix Leaflet's default marker icon paths when bundled with Vite
@@ -23,6 +23,19 @@ function MapRecenter({ lat, lon }: MapRecenterProps) {
   return null;
 }
 
+interface MapClickHandlerProps {
+  onLocationClick: (lat: number, lon: number) => void;
+}
+
+function MapClickHandler({ onLocationClick }: MapClickHandlerProps) {
+  useMapEvents({
+    click(e) {
+      onLocationClick(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
+}
+
 interface MapCardProps {
   lat: number;
   lon: number;
@@ -30,16 +43,17 @@ interface MapCardProps {
   country: string;
   temperature: number;
   description: string;
+  onLocationClick: (lat: number, lon: number) => void;
 }
 
-export function MapCard({ lat, lon, location, country, temperature, description }: MapCardProps) {
+export function MapCard({ lat, lon, location, country, temperature, description, onLocationClick }: MapCardProps) {
   return (
     <div className="map-card" data-testid="map-card">
       <MapContainer
         center={[lat, lon]}
         zoom={11}
         scrollWheelZoom={true}
-        className="map-container"
+        className="map-container map-container--clickable"
         data-testid="map-container"
       >
         <TileLayer
@@ -47,6 +61,7 @@ export function MapCard({ lat, lon, location, country, temperature, description 
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <MapRecenter lat={lat} lon={lon} />
+        <MapClickHandler onLocationClick={onLocationClick} />
         <Marker position={[lat, lon]}>
           <Popup>
             <div className="map-popup">
@@ -57,6 +72,7 @@ export function MapCard({ lat, lon, location, country, temperature, description 
           </Popup>
         </Marker>
       </MapContainer>
+      <div className="map-card-hint">Click anywhere on the map to explore a new location</div>
     </div>
   );
 }

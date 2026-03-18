@@ -131,6 +131,15 @@ export function App() {
                 Sign in
               </button>
             )}
+            <a
+              className="docs-button"
+              href="/docs.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Documentation"
+            >
+              Docs
+            </a>
             <button
               className="help-button"
               onClick={() => setShowHelp(true)}
@@ -192,6 +201,9 @@ export function App() {
               country={weatherData.country}
               temperature={weatherData.temperature}
               description={weatherData.description}
+              onLocationClick={(lat, lon) =>
+                loadWeather(() => fetchWeatherByCoords(lat, lon), 'selected location')
+              }
             />
           </div>
         )}

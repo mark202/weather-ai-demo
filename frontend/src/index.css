@@ -465,6 +465,7 @@ body {
    Map Card
    ============================================================ */
 .map-card {
+  position: relative;
   width: 100%;
   border-radius: var(--radius);
   overflow: hidden;
@@ -480,6 +481,34 @@ body {
 .map-container {
   width: 100%;
   height: 350px;
+}
+
+.map-container--clickable {
+  cursor: crosshair;
+}
+
+.map-card-hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: rgba(10, 15, 40, 0.72);
+  color: #fff;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.map-card:hover .map-card-hint {
+  opacity: 1;
 }
 
 /* Leaflet popup content */
@@ -984,6 +1013,27 @@ body {
 
 .auth-logout-button:hover {
   opacity: 1;
+}
+
+.docs-button {
+  padding: 0.3rem 0.9rem;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.docs-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  text-decoration: none;
 }
 
 /* ============================================================

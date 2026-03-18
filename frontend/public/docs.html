@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Dashboard — Documentation</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d2e;
+      --surface2: #222639;
+      --border: rgba(255,255,255,0.08);
+      --accent: #4f8ef7;
+      --accent2: #7c3aed;
+      --text: #e8eaf0;
+      --muted: #8b92a8;
+      --code-bg: #12141f;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --radius: 10px;
+      --nav-width: 240px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* ── Sidebar ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--nav-width);
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 2rem 0;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      padding: 0 1.5rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .nav-logo h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .nav-logo p {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    nav ul { list-style: none; }
+
+    nav ul li a {
+      display: block;
+      padding: 0.45rem 1.5rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: color 0.15s, background 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    nav ul li a:hover,
+    nav ul li a.active {
+      color: var(--text);
+      background: rgba(79, 142, 247, 0.08);
+      border-left-color: var(--accent);
+    }
+
+    .nav-section-label {
+      padding: 1rem 1.5rem 0.3rem;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      opacity: 0.6;
+    }
+
+    /* ── Main content ── */
+    main {
+      margin-left: var(--nav-width);
+      flex: 1;
+      max-width: 900px;
+      padding: 3rem 3.5rem;
+    }
+
+    section {
+      margin-bottom: 4rem;
+      scroll-margin-top: 2rem;
+    }
+
+    h2 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 1.75rem 0 0.6rem;
+      color: var(--accent);
+    }
+
+    p { margin-bottom: 0.85rem; color: var(--text); opacity: 0.9; }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Architecture diagram ── */
+    .arch-diagram {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin: 1.25rem 0;
+      overflow-x: auto;
+    }
+
+    .arch-diagram pre {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #a8b4d0;
+      white-space: pre;
+    }
+
+    /* ── Tables ── */
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.88rem;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .doc-table thead tr {
+      background: var(--surface2);
+    }
+
+    .doc-table th {
+      padding: 0.65rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-table td {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .doc-table tbody tr:last-child td { border-bottom: none; }
+
+    .doc-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge-frontend { background: rgba(79,142,247,0.15); color: #4f8ef7; }
+    .badge-backend  { background: rgba(52,211,153,0.15); color: #34d399; }
+    .badge-both     { background: rgba(251,191,36,0.15);  color: #fbbf24; }
+    .badge-dev      { background: rgba(124,58,237,0.15);  color: #a78bfa; }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin: 0.75rem 0 1.25rem;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      color: #c9d1e8;
+    }
+
+    .code-block .comment { color: #4a5568; }
+    .code-block .cmd     { color: var(--success); }
+    .code-block .kw      { color: #4f8ef7; }
+    .code-block .str     { color: #fbbf24; }
+
+    /* ── Callout boxes ── */
+    .callout {
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .callout-info    { background: rgba(79,142,247,0.08); border-left: 3px solid #4f8ef7; }
+    .callout-warning { background: rgba(251,191,36,0.08); border-left: 3px solid #fbbf24; }
+    .callout-tip     { background: rgba(52,211,153,0.08); border-left: 3px solid #34d399; }
+
+    .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+    /* ── Guideline rules ── */
+    .rule-list { list-style: none; margin: 0.5rem 0 1rem; }
+
+    .rule-list li {
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.4rem;
+      border-radius: 6px;
+      background: var(--surface2);
+      border-left: 3px solid var(--accent2);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .rule-list li strong { color: var(--text); }
+    .rule-list li span   { color: var(--muted); font-size: 0.82rem; display: block; margin-top: 0.15rem; }
+
+    /* ── Timeline ── */
+    .timeline {
+      position: relative;
+      padding: 0.5rem 0 0.5rem 2.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2), rgba(124,58,237,0.1));
+      border-radius: 2px;
+    }
+
+    .tl-entry {
+      position: relative;
+      margin-bottom: 2.25rem;
+    }
+
+    .tl-entry:last-child { margin-bottom: 0; }
+
+    .tl-dot {
+      position: absolute;
+      left: -2.25rem;
+      top: 0.3rem;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.25);
+      flex-shrink: 0;
+    }
+
+    .tl-entry:first-child .tl-dot {
+      background: var(--warning);
+      box-shadow: 0 0 0 3px rgba(251,191,36,0.25);
+    }
+
+    .tl-entry.tl-fix .tl-dot {
+      background: #f87171;
+      box-shadow: 0 0 0 3px rgba(248,113,113,0.25);
+    }
+
+    .tl-entry.tl-ux .tl-dot {
+      background: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(167,139,250,0.25);
+    }
+
+    .tl-entry.tl-feature .tl-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(52,211,153,0.25);
+    }
+
+    .tl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .tl-card:hover {
+      border-color: rgba(79,142,247,0.35);
+      box-shadow: 0 2px 16px rgba(79,142,247,0.07);
+    }
+
+    .tl-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.4rem;
+    }
+
+    .tl-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tl-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .tl-date {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tl-branch {
+      font-size: 0.7rem;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1rem 0.45rem;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      white-space: nowrap;
+    }
+
+    .tl-body {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 0.65rem;
+    }
+
+    .tl-tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .tl-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tl-tag-frontend  { background: rgba(79,142,247,0.12);  color: #4f8ef7; }
+    .tl-tag-backend   { background: rgba(52,211,153,0.12);  color: #34d399; }
+    .tl-tag-ux        { background: rgba(167,139,250,0.12); color: #a78bfa; }
+    .tl-tag-animation { background: rgba(251,191,36,0.12);  color: #fbbf24; }
+    .tl-tag-fix       { background: rgba(248,113,113,0.12); color: #f87171; }
+    .tl-tag-map       { background: rgba(52,211,153,0.12);  color: #34d399; }
+    .tl-tag-auth      { background: rgba(245,158,11,0.12);  color: #f59e0b; }
+    .tl-tag-docs      { background: rgba(124,58,237,0.12);  color: #a78bfa; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav { display: none; }
+      main { margin-left: 0; padding: 2rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     SIDEBAR NAVIGATION
+═════════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">
+    <h1>☁ Weather Dashboard</h1>
+    <p>Developer Documentation</p>
+  </div>
+  <ul>
+    <li class="nav-section-label">Overview</li>
+    <li><a href="#architecture">Architecture Design</a></li>
+    <li><a href="#tech-stack">Tech Stack</a></li>
+    <li><a href="#third-party">Third-Party Services</a></li>
+
+    <li class="nav-section-label">Getting Started</li>
+    <li><a href="#how-to-run">How to Run</a></li>
+    <li><a href="#environment">Environment Config</a></li>
+    <li><a href="#testing">Running Tests</a></li>
+
+    <li class="nav-section-label">Guidelines</li>
+    <li><a href="#coding-guidelines">Coding Guidelines</a></li>
+    <li><a href="#project-structure">Project Structure</a></li>
+
+    <li class="nav-section-label">History</li>
+    <li><a href="#feature-changes">Feature Changes</a></li>
+  </ul>
+</nav>
+
+<!-- ════════════════════════════════════════════════
+     MAIN CONTENT
+═════════════════════════════════════════════════ -->
+<main>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <h2>Architecture Design</h2>
+
+    <p>
+      Weather Dashboard follows a <strong>two-tier client-server architecture</strong>.
+      The React frontend never calls the Weatherstack API directly — all external requests
+      are proxied through the Express backend, keeping the API key server-side.
+    </p>
+
+    <div class="arch-diagram">
+      <pre>
+┌─────────────────────────────────────────────────────────────────┐
+│                          BROWSER                                │
+│                                                                 │
+│  ┌────────────────────────────────────────────────────────┐     │
+│  │                  React SPA (Vite)                       │     │
+│  │                                                         │     │
+│  │  ┌──────────┐  ┌──────────┐  ┌───────────────────┐     │     │
+│  │  │SearchBar │  │GlobalMap │  │ WeatherCard        │     │     │
+│  │  └────┬─────┘  └────┬─────┘  └────────────────────┘     │     │
+│  │       │              │         ┌───────────────────┐     │     │
+│  │       └──────┬───────┘         │ MapCard (Leaflet) │     │     │
+│  │              │                 └───────────────────┘     │     │
+│  │       weatherService.ts                                   │     │
+│  │              │                                            │     │
+│  │  ┌───────────────────────┐   ┌────────────────────────┐  │     │
+│  │  │  useAuth + authService│   │useFavourites + service │  │     │
+│  │  │  (localStorage)       │   │(localStorage)          │  │     │
+│  │  └───────────────────────┘   └────────────────────────┘  │     │
+│  └───────────────────┬────────────────────────────────────┘  │     │
+│                      │  HTTP (localhost:5173 → :3001)         │     │
+└──────────────────────┼─────────────────────────────────────────┘
+                       │
+┌──────────────────────▼─────────────────────────────────────────┐
+│               Node.js / Express Backend (:3001)                 │
+│                                                                 │
+│   GET /api/weather?query=...                                    │
+│   GET /api/weather?lat=...&lon=...                              │
+│                                                                 │
+│   • Validates request params                                    │
+│   • Reads WEATHERSTACK_API_KEY from .env                        │
+│   • Maps error codes to user-friendly messages                  │
+│   • Returns normalised WeatherApiResponse JSON                  │
+└──────────────────────┬──────────────────────────────────────────┘
+                       │  HTTPS
+┌──────────────────────▼──────────────────────────────────────────┐
+│              Weatherstack API (api.weatherstack.com)            │
+│              Free tier — HTTP only, 250 req/month               │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│         OpenStreetMap Tile Servers (browser → OSM CDN)          │
+│         Leaflet fetches map tiles directly — no API key needed  │
+└─────────────────────────────────────────────────────────────────┘
+      </pre>
+    </div>
+
+    <h3>Key Architectural Decisions</h3>
+    <table class="doc-table">
+      <thead><tr><th>Decision</th><th>Rationale</th></tr></thead>
+      <tbody>
+        <tr><td>Backend API proxy</td><td>Keeps the Weatherstack API key out of the browser bundle.</td></tr>
+        <tr><td>Vite dev proxy disabled</td><td>Frontend calls <code>http://localhost:3001</code> directly; no Vite proxy needed for simplicity.</td></tr>
+        <tr><td>localStorage for auth &amp; favourites</td><td>Demo/PoC scope — no backend session management required.</td></tr>
+        <tr><td>Leaflet over Google Maps</td><td>Open-source, no API key, no usage billing, fully offline-capable tiles.</td></tr>
+        <tr><td>No React Router</td><td>Single view application; documentation opens as a static HTML page in a new tab.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- TECH STACK -->
+  <section id="tech-stack">
+    <h2>Tech Stack</h2>
+
+    <h3>Frontend</h3>
+    <table class="doc-table">
+      <thead><tr><th>Technology</th><th>Version</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>React</td><td>18.3</td><td>UI component library</td></tr>
+        <tr><td>TypeScript</td><td>5.4</td><td>Static typing across the entire codebase</td></tr>
+        <tr><td>Vite</td><td>5.2</td><td>Build tool and dev server (HMR)</td></tr>
+        <tr><td>Leaflet + react-leaflet</td><td>1.9 / 4.2</td><td>Interactive maps (GlobalMap &amp; MapCard)</td></tr>
+        <tr><td>Vitest + Testing Library</td><td>1.5 / 15</td><td>Unit and component testing</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Backend</h3>
+    <table class="doc-table">
+      <thead><tr><th>Technology</th><th>Version</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Node.js</td><td>18+</td><td>JavaScript runtime</td></tr>
+        <tr><td>Express</td><td>4.18</td><td>HTTP server and routing</td></tr>
+        <tr><td>TypeScript</td><td>5.4</td><td>Type-safe backend code</td></tr>
+        <tr><td>ts-node / nodemon</td><td>10 / 3</td><td>Dev server with hot-reload</td></tr>
+        <tr><td>Jest + ts-jest + supertest</td><td>29 / 7</td><td>Backend unit and integration tests</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tooling</h3>
+    <table class="doc-table">
+      <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>concurrently</td><td>Runs backend and frontend dev servers in parallel from the root <code>npm run dev</code></td></tr>
+        <tr><td>dotenv</td><td>Loads <code>.env</code> variables into the backend process at startup</td></tr>
+        <tr><td>cors</td><td>Allows cross-origin requests from the Vite dev server to the Express server</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- THIRD-PARTY -->
+  <section id="third-party">
+    <h2>Third-Party Services &amp; Libraries</h2>
+
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Used For</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://weatherstack.com" target="_blank">Weatherstack</a></td>
+          <td><span class="badge badge-backend">API</span></td>
+          <td>Real-time weather data by city name or coordinates</td>
+          <td>Free tier: 250 req/month, HTTP only. API key required.</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.openstreetmap.org" target="_blank">OpenStreetMap</a></td>
+          <td><span class="badge badge-frontend">Tiles</span></td>
+          <td>Map tile rendering via CDN (<code>{s}.tile.openstreetmap.org</code>)</td>
+          <td>Free, no API key. Must credit OSM contributors.</td>
+        </tr>
+        <tr>
+          <td><a href="https://leafletjs.com" target="_blank">Leaflet</a></td>
+          <td><span class="badge badge-frontend">Library</span></td>
+          <td>Interactive map rendering, click events, markers, popups</td>
+          <td>BSD-2-Clause. Marker icons loaded from unpkg CDN.</td>
+        </tr>
+        <tr>
+          <td><a href="https://react-leaflet.js.org" target="_blank">react-leaflet</a></td>
+          <td><span class="badge badge-frontend">Library</span></td>
+          <td>React component wrappers for Leaflet (<code>MapContainer</code>, <code>useMapEvents</code>, etc.)</td>
+          <td>Peer dep on Leaflet 1.9.</td>
+        </tr>
+        <tr>
+          <td>node-fetch</td>
+          <td><span class="badge badge-backend">Library</span></td>
+          <td>HTTP client on the backend for calling Weatherstack API</td>
+          <td>v2 (CommonJS compatible with ts-node).</td>
+        </tr>
+        <tr>
+          <td>Browser localStorage</td>
+          <td><span class="badge badge-frontend">Browser API</span></td>
+          <td>Persists mock auth session and favourite locations</td>
+          <td>No external dependency — built into all modern browsers.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-warning">
+      <span class="callout-icon">⚠</span>
+      <div>
+        <strong>Weatherstack free tier constraint:</strong> The free plan only supports HTTP (not HTTPS) calls.
+        This is why the backend proxy exists — the browser calls <code>localhost:3001</code> over HTTP,
+        and the server calls <code>api.weatherstack.com</code> over HTTP. Never call Weatherstack directly from the browser as it would expose the API key.
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO RUN -->
+  <section id="how-to-run">
+    <h2>How to Run the Project</h2>
+
+    <h3>Prerequisites</h3>
+    <table class="doc-table">
+      <thead><tr><th>Requirement</th><th>Minimum Version</th></tr></thead>
+      <tbody>
+        <tr><td>Node.js</td><td>18.0</td></tr>
+        <tr><td>npm</td><td>9.0</td></tr>
+        <tr><td>Git</td><td>any</td></tr>
+        <tr><td>Weatherstack API key</td><td><a href="https://weatherstack.com/signup/free" target="_blank">Free signup</a></td></tr>
+      </tbody>
+    </table>
+
+    <h3>1 — Clone &amp; Install</h3>
+    <div class="code-block"><pre>
+<span class="comment"># Clone the repository</span>
+<span class="cmd">git clone</span> git@github.com:mark202/weather-ai-demo.git
+<span class="cmd">cd</span> weather-ai-demo
+
+<span class="comment"># Install all dependencies (root + backend + frontend)</span>
+<span class="cmd">npm run install:all</span></pre></div>
+
+    <h3>2 — Configure Environment</h3>
+    <div class="code-block"><pre>
+<span class="comment"># Copy the example env file</span>
+<span class="cmd">cp</span> .env.example .env
+
+<span class="comment"># Edit .env and add your Weatherstack API key</span>
+<span class="kw">WEATHERSTACK_API_KEY</span>=<span class="str">your_api_key_here</span>
+<span class="kw">PORT</span>=<span class="str">3001</span></pre></div>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">ℹ</span>
+      <div>The <code>.env</code> file is in <code>.gitignore</code> and will never be committed. Only <code>.env.example</code> is tracked in source control.</div>
+    </div>
+
+    <h3>3 — Start Development Servers</h3>
+    <div class="code-block"><pre>
+<span class="comment"># Starts backend (:3001) and frontend (:5173) concurrently</span>
+<span class="cmd">npm run dev</span>
+
+<span class="comment"># Or start them individually:</span>
+<span class="cmd">npm run dev:backend</span>    <span class="comment"># Express API on http://localhost:3001</span>
+<span class="cmd">npm run dev:frontend</span>   <span class="comment"># Vite dev server on http://localhost:5173</span></pre></div>
+
+    <h3>4 — Build for Production</h3>
+    <div class="code-block"><pre>
+<span class="comment"># Compiles TypeScript backend + builds Vite frontend bundle</span>
+<span class="cmd">npm run build</span>
+
+<span class="comment"># Start the compiled backend</span>
+<span class="cmd">cd backend &amp;&amp; npm start</span></pre></div>
+  </section>
+
+  <!-- TESTING -->
+  <section id="testing">
+    <h2>Running Tests</h2>
+
+    <div class="code-block"><pre>
+<span class="comment"># Run all tests (backend Jest + frontend Vitest)</span>
+<span class="cmd">npm test</span>
+
+<span class="comment"># Backend tests only (Jest + supertest)</span>
+<span class="cmd">npm --prefix backend run test</span>
+
+<span class="comment"># Frontend tests only (Vitest + React Testing Library)</span>
+<span class="cmd">npm --prefix frontend run test</span></pre></div>
+
+    <h3>What is Tested</h3>
+    <table class="doc-table">
+      <thead><tr><th>Suite</th><th>Framework</th><th>Coverage</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Backend API routes</td>
+          <td>Jest + supertest</td>
+          <td>Weather endpoint — valid query, missing query, 615 not-found, API key error handling</td>
+        </tr>
+        <tr>
+          <td>SearchBar component</td>
+          <td>Vitest + Testing Library</td>
+          <td>Renders inputs, triggers onSearch on submit, disables during loading, locate button present</td>
+        </tr>
+        <tr>
+          <td>WeatherCard component</td>
+          <td>Vitest + Testing Library</td>
+          <td>Renders location, temperature, description, all detail fields, weather icon</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">✓</span>
+      <div>Tests are located alongside their source files or in a sibling <code>tests/</code> folder. No separate test directory at the project root.</div>
+    </div>
+  </section>
+
+  <!-- CODING GUIDELINES -->
+  <section id="coding-guidelines">
+    <h2>Coding Guidelines</h2>
+
+    <h3>TypeScript</h3>
+    <ul class="rule-list">
+      <li>
+        <strong>Strict TypeScript everywhere.</strong>
+        <span>All files use <code>.ts</code> / <code>.tsx</code>. No <code>any</code> unless explicitly justified with a comment. Use <code>unknown</code> for truly unknown types and narrow with guards.</span>
+      </li>
+      <li>
+        <strong>Define interfaces for all data shapes.</strong>
+        <span>API response types live in <code>types/</code> directories. Shared types are re-exported from the nearest relevant module.</span>
+      </li>
+      <li>
+        <strong>Use <code>type</code> for unions and aliases, <code>interface</code> for object shapes.</strong>
+        <span>E.g. <code>type WeatherCondition = 'sunny' | 'rainy' | ...</code> vs <code>interface WeatherData { ... }</code>.</span>
+      </li>
+    </ul>
+
+    <h3>React Components</h3>
+    <ul class="rule-list">
+      <li>
+        <strong>Named exports only.</strong>
+        <span>No default exports for components. Import as <code>import { WeatherCard } from './WeatherCard'</code>.</span>
+      </li>
+      <li>
+        <strong>One component per file.</strong>
+        <span>Private sub-components (e.g. <code>ClickHandler</code>, <code>MapRecenter</code>) may live in the same file if they are not reused elsewhere.</span>
+      </li>
+      <li>
+        <strong>Props interfaces are defined inline at the top of the file.</strong>
+        <span>Name them <code>[ComponentName]Props</code>. Do not define them in a separate file unless shared.</span>
+      </li>
+      <li>
+        <strong>Use <code>useMemo</code> for stable derived data that would otherwise re-compute on every render.</strong>
+        <span>Particle arrays, constant config objects, and seeded random values are all good candidates.</span>
+      </li>
+    </ul>
+
+    <h3>State Management</h3>
+    <ul class="rule-list">
+      <li>
+        <strong>No global state library.</strong>
+        <span>All state lives in <code>App.tsx</code> and is passed down as props. Custom hooks encapsulate logic, not state that needs sharing across distant components.</span>
+      </li>
+      <li>
+        <strong>Custom hooks for side-effectful state.</strong>
+        <span><code>useAuth</code>, <code>useFavourites</code> wrap localStorage interactions and expose clean React state. Business logic belongs in the service layer, not the hook.</span>
+      </li>
+      <li>
+        <strong>Services are pure functions.</strong>
+        <span>Files in <code>services/</code> contain no React. They read/write localStorage or make HTTP calls and return typed results.</span>
+      </li>
+    </ul>
+
+    <h3>Styling</h3>
+    <ul class="rule-list">
+      <li>
+        <strong>Single global stylesheet (<code>index.css</code>).</strong>
+        <span>No CSS Modules or CSS-in-JS. Class names follow a BEM-inspired flat convention: <code>.component-element--modifier</code>.</span>
+      </li>
+      <li>
+        <strong>CSS custom properties for design tokens.</strong>
+        <span>All colours, radii, shadows and transitions are defined in <code>:root</code>. Never hard-code <code>#fff</code> or <code>16px</code> directly in component rules.</span>
+      </li>
+      <li>
+        <strong>Animations use <code>@keyframes</code>, never JavaScript-driven style mutations.</strong>
+        <span>Weather particles, transitions, and loading spinners are all CSS-only. JavaScript only adds/removes class names.</span>
+      </li>
+    </ul>
+
+    <h3>API &amp; Error Handling</h3>
+    <ul class="rule-list">
+      <li>
+        <strong>All external API calls go through the backend proxy.</strong>
+        <span>The frontend never calls <code>api.weatherstack.com</code> directly. <code>weatherService.ts</code> calls <code>localhost:3001/api/weather</code>.</span>
+      </li>
+      <li>
+        <strong>Distinguish not-found from other errors.</strong>
+        <span>The backend returns <code>{ notFound: true }</code> on Weatherstack error 615. The frontend throws <code>WeatherNotFoundError</code> to render a dedicated friendly UI, not the generic error state.</span>
+      </li>
+      <li>
+        <strong>Never expose raw API error messages to the user.</strong>
+        <span>The backend maps all Weatherstack error codes to human-readable strings before forwarding to the client.</span>
+      </li>
+    </ul>
+
+    <h3>Git Workflow</h3>
+    <ul class="rule-list">
+      <li>
+        <strong>One feature branch per feature.</strong>
+        <span>Branch from <code>main</code> using the convention <code>feature/short-description</code>. Merge back to <code>main</code> when complete.</span>
+      </li>
+      <li>
+        <strong>Commit messages explain the <em>why</em>, not the <em>what</em>.</strong>
+        <span>The diff shows what changed. The message should describe intent: <em>"Keep API key server-side by proxying Weatherstack through Express"</em>, not <em>"add backend route"</em>.</span>
+      </li>
+      <li>
+        <strong>Never commit <code>.env</code>.</strong>
+        <span>Only <code>.env.example</code> is tracked. The real <code>.env</code> is in <code>.gitignore</code>.</span>
+      </li>
+    </ul>
+
+    <h3>AI-DLC Lifecycle</h3>
+    <ul class="rule-list">
+      <li>
+        <strong>All new features follow the AI-DLC workflow defined in <code>CLAUDE.md</code>.</strong>
+        <span>Inception (requirements + workflow planning) → Construction (code generation plan → generation → build &amp; test). Each feature is tracked in <code>aidlc-docs/audit.md</code>.</span>
+      </li>
+      <li>
+        <strong>Never generate code without an approved plan.</strong>
+        <span>Code generation always follows an explicit step-by-step plan that the user has reviewed and approved.</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- PROJECT STRUCTURE -->
+  <section id="project-structure">
+    <h2>Project Structure</h2>
+
+    <div class="arch-diagram">
+      <pre>
+weather-ai-demo/
+├── .env.example                  # Environment variable template
+├── .gitignore
+├── package.json                  # Root — runs both servers via concurrently
+│
+├── backend/
+│   ├── src/
+│   │   ├── index.ts              # Express app entry point
+│   │   ├── routes/
+│   │   │   └── weather.ts        # GET /api/weather — proxies Weatherstack
+│   │   └── types/
+│   │       └── weatherstack.ts   # Weatherstack response types + WeatherApiResponse
+│   ├── tests/
+│   │   └── weather.test.ts       # Jest + supertest backend tests
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── frontend/
+│   ├── public/
+│   │   └── docs.html             # ← This documentation page
+│   ├── src/
+│   │   ├── main.tsx              # React entry point + Leaflet CSS import
+│   │   ├── App.tsx               # Root component — all state lives here
+│   │   ├── index.css             # Global stylesheet
+│   │   ├── components/
+│   │   │   ├── AuthModal.tsx     # Mobile + OTP sign-in modal
+│   │   │   ├── FavouritesBar.tsx # Saved location chips
+│   │   │   ├── GlobalMap.tsx     # Full-screen world map (initial state)
+│   │   │   ├── HelpModal.tsx     # About / help overlay
+│   │   │   ├── MapCard.tsx       # Location detail map (post-search)
+│   │   │   ├── SearchBar.tsx     # Text search + locate button
+│   │   │   ├── WeatherBackground.tsx  # Condition-themed background wrapper
+│   │   │   ├── WeatherCard.tsx   # Main weather data display
+│   │   │   └── WeatherParticles.tsx   # CSS particle animations per condition
+│   │   ├── hooks/
+│   │   │   ├── useAuth.ts        # Auth state + localStorage wrapper
+│   │   │   ├── useFavourites.ts  # Favourites state + localStorage wrapper
+│   │   │   └── useGeolocation.ts # Browser geolocation hook
+│   │   ├── services/
+│   │   │   ├── authService.ts    # Auth localStorage read/write + OTP validation
+│   │   │   ├── favouritesService.ts  # Favourites localStorage CRUD
+│   │   │   └── weatherService.ts # Fetch weather from backend API
+│   │   └── types/
+│   │       └── weather.ts        # WeatherData, WeatherCondition, getWeatherCondition
+│   ├── package.json
+│   └── tsconfig.json
+│
+└── aidlc-docs/                   # AI-DLC lifecycle documentation
+    ├── aidlc-state.md
+    ├── audit.md
+    └── ...
+      </pre>
+    </div>
+  </section>
+
+  <!-- FEATURE CHANGES -->
+  <section id="feature-changes">
+    <h2>Feature Changes</h2>
+    <p>A chronological record of every feature, fix, and enhancement added to the project — in the order it was built.</p>
+
+    <div class="timeline">
+
+      <!-- 1 -->
+      <div class="tl-entry">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🌤 Initial Weather Dashboard</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 1</span>
+              <span class="tl-branch">main</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Greenfield project bootstrapped via AI-DLC. Full-stack weather app with a React/TypeScript
+            frontend and an Express/TypeScript backend proxying the Weatherstack API.
+            Search by city name, display current conditions: temperature, feels-like, humidity,
+            wind, visibility, UV index, cloud cover, and pressure.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-backend">Backend</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="tl-entry tl-fix">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🔧 API Key Error Fix</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 1</span>
+              <span class="tl-branch">main</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Fixed "Server configuration error: API key not set" crash. <code>dotenv.config()</code>
+            without a path looked in the backend working directory, not the project root where
+            <code>.env</code> lives. Fixed by using <code>path.resolve(__dirname, '../../.env')</code>.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-backend">Backend</span>
+            <span class="tl-tag tl-tag-fix">Bug Fix</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="tl-entry tl-ux">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🗺 Location Not Found &amp; Friendly Errors</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 1</span>
+              <span class="tl-branch">main</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Replaced raw Weatherstack error text with user-friendly messages. Added a dedicated
+            "Location not found" UI state (glassmorphism card with globe icon) triggered by
+            Weatherstack error code 615. Introduced <code>WeatherNotFoundError</code> class to
+            distinguish 404s from other API failures.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-backend">Backend</span>
+            <span class="tl-tag tl-tag-ux">UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="tl-entry tl-ux">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">📍 Explicit Geolocation Button</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 1</span>
+              <span class="tl-branch">main</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Removed implicit auto-geolocation on page load (which triggered an unwanted browser
+            permission prompt). Replaced with an explicit 📍 locate button in the search bar.
+            Users now opt in to sharing their location.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-ux">UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="tl-entry tl-ux">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">❓ Help / About Modal</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 1</span>
+              <span class="tl-branch">main</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Added a circular <strong>?</strong> button in the header that opens a glassmorphism
+            modal explaining what the app does, how to use the search and locate features, what
+            weather fields are displayed, and what powers the app.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-ux">UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="tl-entry tl-feature">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🗺 Map Integration (OpenStreetMap + Leaflet)</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 2</span>
+              <span class="tl-branch">feature/map-integration</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Added an interactive <strong>Leaflet / OpenStreetMap</strong> map displayed alongside
+            the weather card. The map centres on the searched location with a marker showing a
+            popup with city name, temperature, and description. A <code>MapRecenter</code> helper
+            re-centres the map on each new search. Leaflet default icon paths fixed for Vite bundling.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-map">Map</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="tl-entry tl-ux">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">📐 Side-by-Side Layout</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 2</span>
+              <span class="tl-branch">feature/map-integration</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Redesigned the results layout from stacked to a CSS Grid side-by-side view
+            (<code>380px 1fr</code>). The map fills all remaining horizontal space and matches
+            the weather card height. Responsive breakpoints collapse back to a single column on
+            narrow screens.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-ux">UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="tl-entry tl-feature">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">✨ Condition-Specific Background Animations</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 2</span>
+              <span class="tl-branch">feature/map-integration</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Added a <code>WeatherParticles</code> component with six animated scenes driven
+            entirely by CSS <code>@keyframes</code>. Seeded pseudo-random positions ensure
+            particles are stable across React re-renders. Scenes: rain drops, drifting cloud
+            puffs, sunny sky with birds and a pulsing sun orb, falling snowflakes, translucent
+            fog bands, and a night sky with twinkling stars and a glowing moon.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-animation">Animation</span>
+            <span class="tl-tag tl-tag-ux">UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="tl-entry tl-feature">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">⚡ Lightning Effects for Rain</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 2</span>
+              <span class="tl-branch">feature/map-integration</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Added CSS-animated lightning to the rainy scene: three staggered bolts with
+            a CSS clip-path zigzag shape and a glow <code>drop-shadow</code> filter, plus
+            a full-screen pale blue sky-flash that fires in sync. Each bolt runs on a
+            different cycle duration (6s / 9s / 13s) to feel random and unpredictable.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-animation">Animation</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 -->
+      <div class="tl-entry tl-feature">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🔐 Mock Authentication (Mobile + OTP)</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 3</span>
+              <span class="tl-branch">feature/auth-and-favourites</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Introduced a two-step sign-in modal: enter a mobile number, then a 6-digit OTP.
+            The mock OTP is <code>000 000</code> for demo purposes. Auth state is persisted
+            to <code>localStorage</code> (key: <code>weather_auth</code>). A Sign in / Sign out
+            button in the header reflects the session state.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-auth">Auth</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11 -->
+      <div class="tl-entry tl-feature">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">❤ Favourite Locations</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 3</span>
+              <span class="tl-branch">feature/auth-and-favourites</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Added a ♡ / ♥ heart toggle on the weather card. Tapping the heart while signed in
+            saves or removes the location from <code>localStorage</code>. Unauthenticated users
+            are shown the sign-in modal first; on success the location is added automatically.
+            A favourites chip bar in the header lets users click any saved location to instantly
+            reload its weather.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-auth">Auth</span>
+            <span class="tl-tag tl-tag-ux">UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 -->
+      <div class="tl-entry tl-fix">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🔧 Session Cleanup on Sign-out + Unfavourite Fix</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 3</span>
+              <span class="tl-branch">feature/auth-and-favourites</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Signing out now clears all favourites from localStorage and resets the favourites
+            bar. Root cause: favourites persisted after sign-out, so the heart showed ♥ but
+            <code>authenticated</code> was <code>false</code> — clicking to unfavourite
+            incorrectly opened the auth modal overlay instead. Clearing on logout fixes both issues.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-fix">Bug Fix</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13 -->
+      <div class="tl-entry tl-fix">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🔧 Leaflet Z-Index Containment</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 3</span>
+              <span class="tl-branch">feature/auth-and-favourites</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Leaflet internally sets z-index values up to ~1000 on its pane layers, causing the
+            map to overlay the navbar, modals, and buttons. Fixed by applying
+            <code>isolation: isolate</code> to <code>.map-card</code>, which creates a new CSS
+            stacking context so Leaflet's z-indexes are fully contained within the map element.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-fix">Bug Fix</span>
+            <span class="tl-tag tl-tag-map">Map</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14 -->
+      <div class="tl-entry tl-feature">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🌍 Global Map Explore (Initial State)</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 4</span>
+              <span class="tl-branch">feature/global-map-explore</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Replaced the empty state placeholder with a full-height interactive world map.
+            The map opens at zoom level 2 centred on the globe. Clicking any point fires
+            <code>fetchWeatherByCoords</code> with the clicked lat/lon. A hint pill at the
+            bottom reads "Click anywhere on the map to get the weather" and updates to
+            "Fetching weather…" while loading. Once weather loads, the view transitions to
+            the side-by-side layout.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-map">Map</span>
+            <span class="tl-tag tl-tag-ux">UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15 -->
+      <div class="tl-entry tl-feature">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">📄 Documentation Page + Docs Nav Button</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 4</span>
+              <span class="tl-branch">feature/documentation</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Created this standalone HTML documentation page (<code>/docs.html</code>) with a
+            sticky sidebar, scroll-spy navigation, and sections covering architecture, tech
+            stack, third-party services, how to run, testing, coding guidelines, and project
+            structure. A <strong>Docs</strong> pill button was added to the navbar to open the
+            page in a new tab.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-docs">Docs</span>
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 16 -->
+      <div class="tl-entry tl-feature">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-header">
+            <span class="tl-title">🖱 Click Detail Map to Explore New Location</span>
+            <div class="tl-meta">
+              <span class="tl-date">Sprint 4</span>
+              <span class="tl-branch">feature/documentation</span>
+            </div>
+          </div>
+          <p class="tl-body">
+            Extended the post-search <code>MapCard</code> with the same click-to-search behaviour
+            as the global explore map. Clicking anywhere on the detail map fires
+            <code>fetchWeatherByCoords</code> with the new lat/lon, seamlessly updating the weather
+            card and recentring the map. A hint tooltip ("Click anywhere on the map to explore a
+            new location") appears on hover to guide the user. Cursor changes to crosshair over
+            the map.
+          </p>
+          <div class="tl-tags">
+            <span class="tl-tag tl-tag-frontend">Frontend</span>
+            <span class="tl-tag tl-tag-map">Map</span>
+            <span class="tl-tag tl-tag-ux">UX</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /timeline -->
+  </section>
+
+</main>
+
+<script>
+  // Highlight active nav item based on scroll position
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
