@@ -1,5 +1,21 @@
 # AI-DLC Audit Log
 
+## Auth & Favourites Feature — Code Generation Approved
+**Timestamp**: 2026-03-18T02:01:00Z
+**User Input**: "okay - looks good"
+**AI Response**: Plan approved. Beginning code generation.
+**Context**: CONSTRUCTION - Code Generation Part 2 started
+
+---
+
+## Auth & Favourites Feature — Workspace Detection
+**Timestamp**: 2026-03-18T02:00:00Z
+**User Input**: "let create another feature branch. Enable a Mock Authentication in the App using Localstorage from the browser. The authentication should ask for the mobile number and OTP - the OTP should be 6 numbers, and for the mock, 000 000 would be the default for test purpose. Add a Favourite Location as a new feature, and the user can toggle the heart icon in the location to add and remove it. - stored in the local storage also. If they are not authenticated, display a modal to request authentication, and add the location once it's authenticated"
+**AI Response**: Created branch feature/auth-and-favourites. Brownfield project detected. Reverse engineering skipped (full codebase context available). Proceeding to Requirements Analysis.
+**Context**: INCEPTION - Workspace Detection COMPLETED
+
+---
+
 ## Workflow Start
 **Timestamp**: 2026-03-18T00:00:00Z
 **User Input**: "we are going to complete an experiement to develop a working product using the AI - DLC lifecycle. This folder is an empty git repo with the rules for AI-DLC in it"

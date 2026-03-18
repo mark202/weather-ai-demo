@@ -7,6 +7,8 @@ const mockWeatherData: WeatherData = {
   location: 'London',
   country: 'United Kingdom',
   localtime: '2026-03-18 12:00',
+  lat: 51.5074,
+  lon: -0.1278,
   temperature: 12,
   feelslike: 9,
   description: 'Partly Cloudy',

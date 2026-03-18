@@ -2,15 +2,31 @@ import { WeatherData } from '../types/weather';
 
 interface WeatherCardProps {
   data: WeatherData;
+  isFavourite?: boolean;
+  onFavouriteToggle?: () => void;
 }
 
-export function WeatherCard({ data }: WeatherCardProps) {
+export function WeatherCard({ data, isFavourite = false, onFavouriteToggle }: WeatherCardProps) {
   return (
     <div className="weather-card" data-testid="weather-card">
       <div className="weather-location" data-testid="weather-location">
-        <h1>{data.location}</h1>
-        <p className="weather-country">{data.country}</p>
-        <p className="weather-localtime">{data.localtime}</p>
+        <div className="weather-location-row">
+          <div>
+            <h1>{data.location}</h1>
+            <p className="weather-country">{data.country}</p>
+            <p className="weather-localtime">{data.localtime}</p>
+          </div>
+          {onFavouriteToggle && (
+            <button
+              className={`favourite-heart${isFavourite ? ' favourite-heart--active' : ''}`}
+              onClick={onFavouriteToggle}
+              aria-label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+              data-testid="favourite-button"
+            >
+              {isFavourite ? '♥' : '♡'}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="weather-main">

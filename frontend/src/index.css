@@ -98,6 +98,8 @@ body {
 .app-title-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
   gap: 0.75rem;
 }
 
@@ -470,6 +472,9 @@ body {
   border: 1px solid var(--card-border);
   margin-top: 1rem;
   animation: fadeInUp 0.4s ease;
+  isolation: isolate;
+  position: relative;
+  z-index: 0;
 }
 
 .map-container {
@@ -882,4 +887,267 @@ body {
   background: radial-gradient(circle at 38% 38%, #fffde0, #f0e68c);
   border-radius: 50%;
   box-shadow: 0 0 40px 10px rgba(255, 245, 150, 0.25);
+}
+
+/* ============================================================
+   Auth Header Actions
+   ============================================================ */
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.auth-signin-button {
+  padding: 0.3rem 0.9rem;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s;
+}
+
+.auth-signin-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.auth-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.auth-status-mobile {
+  font-size: 0.78rem;
+  opacity: 0.75;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-logout-button {
+  padding: 0.25rem 0.7rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.auth-logout-button:hover {
+  opacity: 1;
+}
+
+/* ============================================================
+   Favourite Heart Button
+   ============================================================ */
+.weather-location-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.favourite-heart {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.4);
+  line-height: 1;
+  padding: 0.1rem 0.2rem;
+  transition: color 0.2s, transform 0.15s;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.favourite-heart:hover {
+  color: rgba(255, 100, 120, 0.85);
+  transform: scale(1.2);
+}
+
+.favourite-heart--active {
+  color: #ff4d6d;
+  text-shadow: 0 0 10px rgba(255, 77, 109, 0.6);
+}
+
+.favourite-heart--active:hover {
+  color: rgba(255, 77, 109, 0.7);
+}
+
+/* ============================================================
+   Favourites Bar
+   ============================================================ */
+.favourites-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.favourites-bar-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.favourites-list {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.favourite-chip {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  transition: background 0.2s;
+}
+
+.favourite-chip:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.favourite-chip-name {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  padding: 0.3rem 0.6rem 0.3rem 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.favourite-chip-remove {
+  background: none;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-primary);
+  font-size: 0.65rem;
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.favourite-chip-remove:hover {
+  opacity: 1;
+}
+
+/* ============================================================
+   Auth Modal
+   ============================================================ */
+.auth-modal-card {
+  max-width: 380px;
+  width: 90%;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-hint {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  margin-bottom: 0.25rem;
+}
+
+.auth-demo-hint {
+  font-size: 0.8rem;
+  opacity: 0.6;
+  margin-top: -0.25rem;
+}
+
+.auth-demo-hint code {
+  background: rgba(255, 255, 255, 0.12);
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-family: monospace;
+  letter-spacing: 0.1em;
+}
+
+.auth-label {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.auth-input {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.auth-input:focus {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.auth-input--otp {
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.auth-error {
+  font-size: 0.85rem;
+  color: #ff8fa3;
+  margin-top: -0.25rem;
+}
+
+.auth-submit {
+  padding: 0.75rem;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1a1a2e;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 0.25rem;
+}
+
+.auth-submit:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.auth-back {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.auth-back:hover {
+  opacity: 1;
 }

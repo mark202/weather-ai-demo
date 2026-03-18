@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { WeatherBackground } from './components/WeatherBackground';
 import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
 import { MapCard } from './components/MapCard';
 import { HelpModal } from './components/HelpModal';
+import { AuthModal } from './components/AuthModal';
+import { FavouritesBar } from './components/FavouritesBar';
 import { fetchWeatherByLocation, fetchWeatherByCoords, WeatherNotFoundError } from './services/weatherService';
 import { WeatherData, WeatherCondition, getWeatherCondition } from './types/weather';
+import { useAuth } from './hooks/useAuth';
+import { useFavourites } from './hooks/useFavourites';
 
 export function App() {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
@@ -15,6 +19,13 @@ export function App() {
   const [lastQuery, setLastQuery] = useState('');
   const [condition, setCondition] = useState<WeatherCondition>('default');
   const [showHelp, setShowHelp] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+
+  const { authenticated, mobile, login, logout } = useAuth();
+  const { favourites, toggle, isLiked, clearAll: clearFavourites } = useFavourites();
+
+  // Pending favourite to add after authentication succeeds
+  const pendingFavourite = useRef<string | null>(null);
 
   async function loadWeather(fetcher: () => Promise<WeatherData>, label: string) {
     setIsLoading(true);
@@ -64,24 +75,81 @@ export function App() {
     );
   }
 
+  function handleFavouriteToggle() {
+    if (!weatherData) return;
+    const location = weatherData.location;
+    if (!authenticated) {
+      pendingFavourite.current = location;
+      setShowAuth(true);
+    } else {
+      toggle(location);
+    }
+  }
+
+  function handleAuthSuccess(mobileNumber: string) {
+    login(mobileNumber);
+    setShowAuth(false);
+    if (pendingFavourite.current) {
+      toggle(pendingFavourite.current);
+      pendingFavourite.current = null;
+    }
+  }
+
+  function handleAuthClose() {
+    setShowAuth(false);
+    pendingFavourite.current = null;
+  }
+
+  function handleFavouriteSelect(location: string) {
+    handleSearch(location);
+  }
+
+  function handleFavouriteRemove(location: string) {
+    toggle(location);
+  }
+
   return (
     <WeatherBackground condition={condition}>
       <header className="app-header">
         <div className="app-title-row">
           <h2 className="app-title">Weather Dashboard</h2>
-          <button
-            className="help-button"
-            onClick={() => setShowHelp(true)}
-            aria-label="Help / About"
-            data-testid="help-button"
-          >
-            ?
-          </button>
+          <div className="app-header-actions">
+            {authenticated ? (
+              <div className="auth-status">
+                <span className="auth-status-mobile">{mobile}</span>
+                <button className="auth-logout-button" onClick={() => { logout(); clearFavourites(); }} aria-label="Sign out">
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <button
+                className="auth-signin-button"
+                onClick={() => { pendingFavourite.current = null; setShowAuth(true); }}
+                aria-label="Sign in"
+              >
+                Sign in
+              </button>
+            )}
+            <button
+              className="help-button"
+              onClick={() => setShowHelp(true)}
+              aria-label="Help / About"
+              data-testid="help-button"
+            >
+              ?
+            </button>
+          </div>
         </div>
         <SearchBar onSearch={handleSearch} onLocate={handleLocate} isLoading={isLoading} />
+        <FavouritesBar
+          favourites={favourites}
+          onSelect={handleFavouriteSelect}
+          onRemove={handleFavouriteRemove}
+        />
       </header>
 
       {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
+      {showAuth && <AuthModal onSuccess={handleAuthSuccess} onClose={handleAuthClose} />}
 
       <main className="app-main">
         {isLoading && (
@@ -111,7 +179,11 @@ export function App() {
 
         {!isLoading && !error && !notFound && weatherData && (
           <div className="weather-map-layout">
-            <WeatherCard data={weatherData} />
+            <WeatherCard
+              data={weatherData}
+              isFavourite={isLiked(weatherData.location)}
+              onFavouriteToggle={handleFavouriteToggle}
+            />
             <MapCard
               lat={weatherData.lat}
               lon={weatherData.lon}
